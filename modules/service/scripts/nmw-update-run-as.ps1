@@ -101,10 +101,48 @@ function Publish-WebApp {
         [Parameter(Mandatory = $true)]
         [string]$AuthInfo
     )
-    
+
     $apiUri = Get-ApiUri -Name $Name -Method "publish?type=zip&clean=True"
-    $timeOutSec = 900
-    Invoke-RestMethod -Uri $apiUri -Headers @{Authorization = ("Basic {0}" -f $AuthInfo) } -Method POST -InFile $ArchivePath -ContentType "multipart/form-data" -TimeoutSec $timeOutSec
+    $timeOutMs = 900000
+
+    $request = [System.Net.HttpWebRequest]::Create($apiUri)
+    $request.Method = 'POST'
+    $request.Headers.Add('Authorization', ("Basic {0}" -f $AuthInfo))
+    $request.ContentType = 'multipart/form-data'
+    $request.Timeout = $timeOutMs
+    $request.ReadWriteTimeout = $timeOutMs
+    $request.AllowWriteStreamBuffering = $false
+    $request.SendChunked = $false
+    $request.KeepAlive = $false
+
+    $fileStream = [System.IO.File]::OpenRead($ArchivePath)
+    try {
+        $request.ContentLength = $fileStream.Length
+        $requestStream = $request.GetRequestStream()
+        try {
+            $fileStream.CopyTo($requestStream, 81920)
+        }
+        finally {
+            $requestStream.Dispose()
+        }
+    }
+    finally {
+        $fileStream.Dispose()
+    }
+
+    $response = $request.GetResponse()
+    try {
+        $reader = New-Object System.IO.StreamReader($response.GetResponseStream())
+        try {
+            $reader.ReadToEnd()
+        }
+        finally {
+            $reader.Dispose()
+        }
+    }
+    finally {
+        $response.Dispose()
+    }
 }
 
 function Invoke-CommandWithRetries {
@@ -156,14 +194,14 @@ function Start-AppServiceWithRetries {
     Write-Output "Starting App Service..."
     $startAppServiceResult = $null
     Invoke-CommandWithRetries -MaxTries $MaxTries -SleepSeconds $SleepSeconds -ScriptName "Start App Service" `
-        -ScriptToRun { 
-        $webApp = Get-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name 
+        -ScriptToRun {
+        $webApp = Get-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name
         if ($webApp.State -eq "Stopped") {
-            $webApp = Start-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name 
+            $webApp = Start-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name
             Write-Output "Attempted to start web app"
         }
         else {
-            $webApp = Restart-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name 
+            $webApp = Restart-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name
             Write-Output "Attempted to restart web app"
         }
         Write-Output "Waiting 120 seconds..."
@@ -171,7 +209,7 @@ function Start-AppServiceWithRetries {
         Write-Output "Checking App Service status..."
 
         if ([System.Version]$webApp.SiteConfig.MinTlsVersion -ge "1.3") {
-            $webApp = Get-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name 
+            $webApp = Get-AzWebApp -ResourceGroupName $ResourceGroupName -Name $Name
             if ($webApp.State -ne "Running") {
                 throw "Unexpected App Service status: $($webApp.State)"
             }
@@ -250,13 +288,19 @@ function Publish-AppWithRetries {
 
 Write-Output "Downloading package"
 
-$packageZipPath = Join-Path -Path $env:TEMP -ChildPath ((New-Guid).ToString() + '.zip') 
+$packageZipPath = Join-Path -Path $env:TEMP -ChildPath ((New-Guid).ToString() + '.zip')
 $packageDestPath = Join-Path -Path $env:TEMP -ChildPath (New-Guid)
 $packageDestVersionPath = Join-Path -Path $packageDestPath -ChildPath 'version.txt'
 $packageDestAppPath = Join-Path -Path $packageDestPath -ChildPath 'app.zip'
 $packageScriptsPath = Join-Path -Path $packageDestPath -ChildPath 'nwm-scripts.psm1'
 
-Invoke-WebRequest -Uri $sourceUri -OutFile $packageZipPath
+$webClient = New-Object System.Net.WebClient
+try {
+    $webClient.DownloadFile($sourceUri, $packageZipPath)
+}
+finally {
+    $webClient.Dispose()
+}
 
 $size = (Get-Item -Path $packageZipPath).Length
 
@@ -311,7 +355,7 @@ if (!$stopProvisionWebJobResult.Success) {
     Write-Output "Failed to stop provision web job, trying to start it back"
 
     Start-ProvisionWebJobWithRetries -AuthInfo $authInfo -Name $webAppName -MaxTries 3 -SleepSeconds 30
-    
+
     throw "Failed to stop provision web job"
 }
 else {
@@ -332,7 +376,7 @@ if (!$stopWebAppResult.Success) {
     Start-AppServiceWithRetries -ResourceGroupName $resourceGroupName -Name $webAppName -MaxTries 3 -SleepSeconds 30
 
     Start-ProvisionWebJobWithRetries -AuthInfo $authInfo -Name $webAppName -MaxTries 3 -SleepSeconds 30
-    
+
     throw "Failed to stop web app"
 }
 else {

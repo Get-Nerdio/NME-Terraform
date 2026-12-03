@@ -70,9 +70,9 @@ resource "azurerm_monitor_data_collection_rule" "dcr" {
       counter_specifiers = [
         "\\LogicalDisk(C:)\\% Free Space",
         "\\LogicalDisk(C:)\\Avg. Disk sec/Transfer",
-        "\\Terminal Services(*)\\Active Sessions",
-        "\\Terminal Services(*)\\Inactive Sessions",
-        "\\Terminal Services(*)\\Total Sessions",
+        "\\Terminal Services\\Active Sessions",
+        "\\Terminal Services\\Inactive Sessions",
+        "\\Terminal Services\\Total Sessions",
       ]
     }
 
@@ -86,7 +86,7 @@ resource "azurerm_monitor_data_collection_rule" "dcr" {
       counter_specifiers = [
         "\\LogicalDisk(C:)\\Avg. Disk Queue Length",
         "\\LogicalDisk(C:)\\Current Disk Queue Length",
-        "\\Memory\\Available Mbytes",
+        "\\Memory\\Available MBytes",
         "\\Memory\\Page Faults/sec",
         "\\Memory\\Pages/sec",
         "\\Memory\\% Committed Bytes In Use",

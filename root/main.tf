@@ -29,7 +29,7 @@ module "service" {
   azure_environment                     = var.azure_environment
   subscription_display_name             = var.subscription_display_name
 
-  location = azurerm_resource_group.core.location
+  location          = azurerm_resource_group.core.location
   protect_resources = var.protect_resources
 
   # (keep passing through the rest as you already do)
@@ -49,6 +49,7 @@ module "service" {
   sql_server_name                      = var.sql_server_name
   database_name                        = var.database_name
   key_vault_name                       = var.key_vault_name
+  enable_purge_protection              = var.enable_purge_protection
   app_insights_name                    = var.app_insights_name
   automation_account_name              = var.automation_account_name
   law_name                             = var.law_name
@@ -61,7 +62,7 @@ module "service" {
   app_package_version                  = var.app_package_version
   app_package_local_path               = var.app_package_local_path
   app_role_assignments                 = var.app_role_assignments
-  private_endpoint_post_resolve_delay   = var.private_endpoint_post_resolve_delay
-  app_cert_name                         = var.app_cert_name
-  app_cert_lifetime_months              = var.app_cert_lifetime_months
+  private_endpoint_post_resolve_delay  = var.private_endpoint_post_resolve_delay
+  app_cert_name                        = var.app_cert_name
+  app_cert_lifetime_months             = var.app_cert_lifetime_months
 }

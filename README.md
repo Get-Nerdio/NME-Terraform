@@ -203,6 +203,7 @@ database_sku_name   = "S1"
 database_max_size_gb = 250
 
 key_vault_name                         = "nme-kv-prod"
+enable_purge_protection                = true
 data_protection_storage_account_name   = "nmepdprod001"
 data_protection_keys_blob_name         = "keys-prod.xml"
 data_protection_key_name               = "DataProtection-prod"
@@ -294,6 +295,7 @@ tags_by_resource = {
 | `sql_server_name` | `string` | Name for the SQL Server resource |
 | `database_name` | `string` | Name for the SQL Database resource |
 | `key_vault_name` | `string` | Name for the Key Vault resource |
+| `enable_purge_protection` | `bool` | Required: enable irreversible Key Vault purge protection. Set `true` when Azure Policy requires deletion protection; choose explicitly for each deployment. |
 | `app_insights_name` | `string` | Name for the Application Insights resource |
 | `automation_account_name` | `string` | Name for the Automation Account (NME updates) |
 | `law_name` | `string` | Name for the Log Analytics Workspace (session host monitoring) |
@@ -301,6 +303,7 @@ tags_by_resource = {
 | `scripted_action_account_name` | `string` | Name for the Automation Account (scripted actions) |
 | `data_protection_storage_account_name` | `string` | Name for the Storage Account (data protection keys) |
 | `data_protection_keys_blob_name` | `string` | Name of the blob file where data protection keys are stored |
+| `configure_private_endpoints` | `bool` | Whether to create private endpoints and disable public network access for services (recommended: `true`) |
 
 ### Optional
 
@@ -310,7 +313,6 @@ tags_by_resource = {
 | `disable_implicit_grant_token_issuance` | `bool` | `true` | Disable access and ID token issuance for implicit grant and hybrid flows. Set to `false` only for legacy compatibility |
 | `database_max_size_gb` | `number` | `250` | Maximum size of the SQL database in GB |
 | `tags_by_resource` | `map(map(string))` | `{}` | Resource-type-specific tags |
-| `configure_private_endpoints` | `bool` | `false` | Whether to create private endpoints for services |
 | `deployment_vnet_name` | `string` | `null` | VNet from which Terraform deployment is executed. **Required when `configure_private_endpoints = true`** |
 | `deployment_resource_group_name` | `string` | `null` | Resource group of the deployment VNet. **Required when `configure_private_endpoints = true`** |
 | `network_config` | `object` | `null` | Network configuration for private endpoints. ** Required when `configure_private_endpoints = true`** |

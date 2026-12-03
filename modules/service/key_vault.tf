@@ -8,7 +8,7 @@ resource "azurerm_key_vault" "key_vault" {
 
   enabled_for_deployment     = false
   soft_delete_retention_days = 90
-  purge_protection_enabled   = false
+  purge_protection_enabled   = var.enable_purge_protection
   rbac_authorization_enabled = true
 
   public_network_access_enabled = var.configure_private_endpoints ? false : true
@@ -132,9 +132,9 @@ resource "azurerm_private_dns_zone_virtual_network_link" "key_vault" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "key_vault_deployment" {
-  count               = var.configure_private_endpoints && var.deployment_vnet_name != null ? 1 : 0
-  name                = "${var.deployment_vnet_name}-deployment-link"
-  resource_group_name = var.resource_group_name
+  count                 = var.configure_private_endpoints && var.deployment_vnet_name != null ? 1 : 0
+  name                  = "${var.deployment_vnet_name}-deployment-link"
+  resource_group_name   = var.resource_group_name
   private_dns_zone_name = azurerm_private_dns_zone.key_vault[0].name
   virtual_network_id    = data.azurerm_virtual_network.deployment_vnet[0].id
   tags                  = lookup(var.tags_by_resource, "Microsoft.Network/privateDnsZones/virtualNetworkLinks", {})

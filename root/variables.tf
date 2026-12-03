@@ -69,21 +69,20 @@ variable "tags_by_resource" {
 }
 
 variable "configure_private_endpoints" {
-  description = "Whether to configure private endpoints for services"
+  description = "Whether to configure private endpoints and disable public network access for services (recommended: true)"
   type        = bool
-  default     = false
 }
 
 variable "deployment_vnet_name" {
   description = "VNet from which TF deployment is executed. Required when configure_private_endpoints = true."
-  type    = string
-  default = null
+  type        = string
+  default     = null
 }
 
 variable "deployment_resource_group_name" {
   description = "Resource group from which TF deployment is executed. Required when configure_private_endpoints = true."
-  type    = string
-  default = null
+  type        = string
+  default     = null
 }
 
 variable "network_config" {
@@ -128,6 +127,11 @@ variable "database_name" {
 variable "key_vault_name" {
   description = "Name for the Key Vault resource"
   type        = string
+}
+
+variable "enable_purge_protection" {
+  description = "Enable irreversible purge protection for the Key Vault"
+  type        = bool
 }
 
 variable "app_insights_name" {
